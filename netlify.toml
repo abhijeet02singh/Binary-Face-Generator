@@ -1,0 +1,22 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/artworks"
+  to = "/.netlify/functions/artworks"
+  status = 200
+
+[[redirects]]
+  from = "/api/artworks/*"
+  to = "/.netlify/functions/artworks/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/api/artwork-media/*"
+  to = "/.netlify/functions/artwork-media/:splat"
+  status = 200

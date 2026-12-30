@@ -1,0 +1,73 @@
+# BinaryFace Studio — Supabase local configuration (Phase 1)
+#
+# This file seeds `supabase init`-style local defaults. The Supabase CLI is NOT
+# installed in this environment, so nothing here has been applied or executed.
+# Run `npx supabase init` once the CLI is available if you prefer a generated
+# file; keep the settings below consistent.
+project_id = "binaryface-studio"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 15
+
+[db.pooler]
+enabled = true
+port = 54329
+pool_mode = "transaction"
+
+[studio]
+enabled = true
+port = 54323
+
+[local_smtp]
+enabled = true
+port = 54324
+smtp_port = 54325
+pop3_port = 54326
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+# Private bucket for artwork PNGs — created by a Phase 2 migration together
+# with storage policies. The bucket is intentionally NOT public; all reads are
+# mediated by Edge Functions.
+# Bucket name: artworks (private)
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = false
+
+[analytics]
+enabled = false
+
+# ── Edge Functions ────────────────────────────────────────────────────────────
+# Phase 1 contract endpoints (see docs/sharing/API_SPECIFICATION.md):
+#   POST   /functions/v1/artworks       -> 501 until Storage layer (Phase 2)
+#   GET    /functions/v1/artworks/:id   -> safe public metadata
+#   PATCH  /functions/v1/artworks/:id   -> 501 until implemented (Phase 2/3)
+#   DELETE /functions/v1/artworks/:id   -> 501 until implemented (Phase 2/3)
+[functions.artworks]
+verify_jwt = false
+
+# Artwork media delivery — controlled PNG streaming with visibility enforcement
+#   GET /functions/v1/artwork-media/:id -> PNG image (private bucket, no public URLs)
+[functions.artwork-media]
+verify_jwt = false
